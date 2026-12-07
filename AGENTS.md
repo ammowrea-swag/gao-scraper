@@ -1,21 +1,13 @@
 # AGENTS.md
 
-Instructions and context for AI coding agents working in this repository. The
-primary audience is AI assistants, but those assistants will often be helping
-students navigate and extend this template — pitch explanations accordingly.
+Instructions and context for AI coding agents working in this repository. The primary audience is AI assistants, but those assistants will often be helping students navigate and extend this template — pitch explanations accordingly.
 
 ## About this repository
-
-This is a SvelteKit starter template for **JOUR 73361: Coding the News**, a
-course at the Craig Newmark Graduate School of Journalism at CUNY. Students
-click "Use this template" on GitHub to create their own copy, then publish
-data-driven stories to GitHub Pages.
 
 - **Framework:** SvelteKit 2 with Svelte 5 (runes)
 - **Build tool:** Vite 6
 - **Styling:** SCSS via `vitePreprocess`
-- **Adapter:** `@sveltejs/adapter-static` — the site is fully prerendered to
-  plain HTML/CSS/JS
+- **Adapter:** `@sveltejs/adapter-static` — the site is fully prerendered to plain HTML/CSS/JS
 - **Hosting:** GitHub Pages, deployed by `.github/workflows/deploy.yml` on push
   to `main`
 - **Docs/component gallery:** Storybook 10, published at
@@ -67,8 +59,7 @@ Do not mix Svelte 4 syntax into a Svelte 5 file.
 
 ### Import with the `$lib` alias
 
-Always import from `$lib/...`, never with relative paths that climb out of a
-directory:
+Always import from `$lib/...`, never with relative paths that climb out of a directory:
 
 ```js
 import Image from '$lib/components/Media/Image.svelte'; // ✅
@@ -79,10 +70,8 @@ The same alias works in tests (configured in `vite.config.js`).
 
 ### Respect the `base` path — **this is a common mistake**
 
-The site is served from a subdirectory on GitHub Pages
-(`https://<user>.github.io/<repo>/`). Any link or asset that starts with `/`
-must be prefixed with the `base` export from `$app/paths`, or it will 404 in
-production even though it works in `npm run dev`.
+The site is served from a subdirectory on GitHub Pages (`https://<user>.github.io/<repo>/`). Any link or asset that starts with `/`
+must be prefixed with the `base` export from `$app/paths`, or it will 404 in production even though it works in `npm run dev`.
 
 ```svelte
 <script>
@@ -98,9 +87,7 @@ production even though it works in `npm run dev`.
 <!-- ❌ breaks in prod -->
 ```
 
-`BASE_PATH` is set automatically by the deploy workflow; locally it is empty,
-which is why the bug only surfaces after deploy. **When you add any static
-asset reference or internal link, use `base`.**
+`BASE_PATH` is set automatically by the deploy workflow; locally it is empty, which is why the bug only surfaces after deploy. **When you add any static asset reference or internal link, use `base`.**
 
 ### Styling uses design tokens, not hard-coded values
 
@@ -116,10 +103,7 @@ asset reference or internal link, use `base`.**
 
 ### Design tokens must stay documented
 
-[src/stories/DesignTokens.mdx](src/stories/DesignTokens.mdx) is the canonical
-reference for every design token. **Keep it in sync.** Whenever you add,
-remove, or change any of the following, update `DesignTokens.mdx` in the same
-change:
+[src/stories/DesignTokens.mdx](src/stories/DesignTokens.mdx) is the canonical reference for every design token. **Keep it in sync.** Whenever you add, remove, or change any of the following, update `DesignTokens.mdx` in the same change:
 
 - A CSS custom property in the `:root` block of [src/app.scss](src/app.scss)
 - A SCSS variable in [src/lib/styles/\_variables.scss](src/lib/styles/_variables.scss)
@@ -148,8 +132,7 @@ with both of its partners:
 3. **Test coverage** — an entry in `src/tests/<Section>.test.js` (one test
    file per section, not per component)
 
-A PR that adds a new component without its story and test is incomplete. The
-same applies when renaming or removing a component — update all three places.
+A PR that adds a new component without its story and test is incomplete. The same applies when renaming or removing a component — update all three places.
 
 ## Before declaring work complete
 

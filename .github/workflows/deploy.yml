@@ -15,6 +15,10 @@ on:
     branches:
       - main
   pull_request:
+  schedule:
+    - cron: '1 14 * * 1-5' # 10:01 EDT
+    - cron: '1 15 * * 1-5' # 10:01 EST
+    - cron: '30 17 * * 1-5' # catch-up for late postings
   workflow_dispatch:
 
 permissions:
@@ -115,11 +119,11 @@ jobs:
           path: 'build'
 
       - name: Download storybook artifact
+        continue-on-error: true
         uses: actions/download-artifact@v5
         with:
           name: storybook-build
           path: 'build/storybook'
-          if-no-files-found: ignore
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v4
