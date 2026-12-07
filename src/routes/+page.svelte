@@ -54,7 +54,7 @@
   <meta name="description" content="Latest GAO reports and testimonies scraped into reports.json." />
 </svelte:head>
 
-<main>
+<main class="reports-page">
   <h1 class="headline">GAO Report Tracker</h1>
 
   <p class="subcopy">
@@ -69,85 +69,29 @@
   {:else if reports.length === 0}
     <p>No reports found yet. Run the scraper first.</p>
   {:else}
-    <p class="report-count">Showing {reports.length} reports.</p>
+    <p class="report-count">Showing the {reports.length} most recent reports.</p>
     <ul class="report-list">
       {#each reports as report}
         <li>
-          <span class="report-date">{formatDate(report.published_date)}</span>
+          <span class="report-date"><p>Published: {formatDate(report.published_date)}</p></span>
           <a class="report-title" href={report.url} target="_blank" rel="noreferrer"
             >{report.title || report.id}</a
           >
+          {#if report.id}
+            <a
+              class="report-id"
+              href={report.pdf_url || report.url}
+              target="_blank"
+              rel="noreferrer"
+            >
+              GAO ID: {report.id}
+            </a>
+          {:else}
+            <span class="report-id">GAO ID: Unavailable</span>
+          {/if}
           <span class="report-department">{requestingDepartment(report)}</span>
         </li>
       {/each}
     </ul>
   {/if}
 </main>
-
-<style lang="scss">
-  @use '$lib/styles' as *;
-
-  main {
-    max-width: var(--max-width);
-    margin: 0 auto;
-    padding: var(--spacing-xl) var(--spacing-md) var(--spacing-xxl);
-  }
-
-  .headline {
-    text-align: center;
-    margin-bottom: var(--spacing-xs);
-    letter-spacing: var(--letter-spacing-tight);
-  }
-
-  .subcopy {
-    text-align: center;
-    font-size: var(--font-size-sm);
-    font-style: italic;
-    color: var(--color-text);
-    opacity: 0.8;
-    margin-bottom: var(--spacing-lg);
-  }
-
-  .report-count {
-    margin-bottom: var(--spacing-sm);
-    font-size: var(--font-size-sm);
-  }
-
-  .report-list {
-    padding-left: 1.25rem;
-    display: grid;
-    gap: var(--spacing-sm);
-  }
-
-  .report-list li {
-    display: grid;
-    gap: var(--spacing-xxs);
-  }
-
-  .report-date {
-    font-size: var(--font-size-sm);
-    font-weight: var(--font-weight-semibold);
-  }
-
-  .report-title {
-    font-size: var(--font-size-lg);
-    line-height: var(--leading-snug);
-    text-decoration-thickness: 1px;
-  }
-
-  .report-department {
-    font-size: var(--font-size-sm);
-    color: var(--color-text);
-    opacity: 0.8;
-  }
-
-  @include mobile {
-    main {
-      padding-top: var(--spacing-lg);
-    }
-
-    .report-title {
-      font-size: var(--font-size-base);
-    }
-  }
-</style>
