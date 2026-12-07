@@ -5,3 +5,19 @@ build/
 .claude/
 .lighthouseci/
 *.log
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Scraper runtime artifacts
+.synced_ids.json
+pdfs/
+
+# Optional: ignore template-heavy docs/dev assets if you want a lean public repo
+src/stories/
+storybook/
+tests/
+.github/skills/
+.devcontainer/

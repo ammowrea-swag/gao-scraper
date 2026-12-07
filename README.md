@@ -1,39 +1,111 @@
-A simple SvelteKit starter template for ["JOUR 73361: Coding the News,"](https://github.com/palewire/cuny-jour-73361-coding-the-news) a course taught at the City University of New York's Craig Newmark Graduate School of Journalism
+# GAO Report Tracker
 
-## Quick Start
+This project scrapes the U.S. Government Accountability Office (GAO) reports/testimonies feed into a local JSON file and publishes a static Svelte site that reads that data.
 
-1. Click the green "Use this template" button on GitHub
-2. Clone your new repository to your computer
-3. Open the project in VS Code
-4. Open a terminal and run:
+- Scraper output: static/reports.json
+- Frontend: SvelteKit (static build for GitHub Pages)
+- Optional sync script: push new records to Google Sheets via Apps Script
+
+## What this repo does
+
+1. `gao_scraper.py` crawls GAO listing pages and scrapes product detail pages.
+2. New records are merged into `static/reports.json` (deduped by `id`).
+3. `src/routes/+page.svelte` fetches `reports.json` and renders the list.
+4. `sync_to_sheet.py` can send unsynced records to a Google Sheet endpoint.
+
+## Requirements
+
+- Python 3.10+
+- Node 20+
+
+Install Python dependencies:
+
+```bash
+pip install -r requirements.txt
+```
+
+Install frontend dependencies:
 
 ```bash
 npm install
+```
+
+## Scraper usage
+
+Basic incremental run (checks latest pages and adds only new IDs):
+
+```bash
+python3 gao_scraper.py
+```
+
+Common options:
+
+```bash
+# check N listing pages
+python3 gao_scraper.py --pages 5
+
+# first-time deep backfill
+python3 gao_scraper.py --backfill 100
+
+# also download report PDFs into pdfs/
+python3 gao_scraper.py --download-pdfs
+
+# write to a custom output file
+python3 gao_scraper.py --out static/reports.json
+```
+
+## Run the site locally
+
+```bash
 npm run dev
 ```
 
-5. Open http://localhost:5173 in your browser
-6. Edit `src/routes/+page.svelte` to customize your page
+Then open http://localhost:5173.
 
-### Deployment
+## Sync to Google Sheets (optional)
 
-Your site will automatically deploy to GitHub Pages when you push to the `main` branch. To enable this:
+`sync_to_sheet.py` posts new records from `static/reports.json` to your Apps Script web app.
 
-1. Go to your repository **Settings** > **Pages**
-2. Under "Source", select **GitHub Actions**
+Set env vars:
 
-That's it! Every push to `main` will automatically build and deploy your site to `https://<your-github-username>.github.io/<your-repository-name>/`
+- `SHEET_WEBAPP_URL` = your Apps Script `/exec` URL
+- `SCRAPER_TOKEN` = token expected by your Apps Script
 
-## Documentation
-
-This template includes a [Storybook](https://storybook.js.org/) documentation app that demonstrates every component and the core SvelteKit patterns used in this project.
-
-It is published alongside the main site at [palewire.github.io/cuny-jour-static-site-template/storybook/](https://palewire.github.io/cuny-jour-static-site-template/storybook/).
-
-When you make a page based on the storybook will publish at `https://<your-github-username>.github.io/<your-repository-name>/storybook/`
-
-### Run Storybook locally
+Run:
 
 ```bash
-npm run storybook
+python3 sync_to_sheet.py
 ```
+
+Notes:
+
+- Sync state is stored in `.synced_ids.json`.
+- Failed batches are retried on the next run.
+- Server-side dedupe by `id` keeps retries safe.
+
+## Data fields in `reports.json`
+
+Each record may include:
+
+- `id`, `title`, `url`, `doc_type`
+- `published_date`, `publicly_released`
+- `summary`, `why_gao_did_this`, `what_gao_found`, `recommendations`
+- `topics`, `requesters_raw`
+- `agency_tags`, `requesting_committees`, `requesting_members`
+- `pdf_url`, `pdf_filename`, `scraped_at`
+
+## Deploy
+
+This repo is configured to build and deploy to GitHub Pages via GitHub Actions on push to `main`.
+
+In GitHub:
+
+1. Go to **Settings → Pages**
+2. Set **Source** to **GitHub Actions**
+
+## Useful scripts
+
+- `npm run dev` — local Svelte dev server
+- `npm run build` — production build
+- `npm run test` — Vitest
+- `npm run storybook` — component docs
