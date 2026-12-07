@@ -1,19 +1,12 @@
+# Save as .github/workflows/gao.yml
 name: GAO scrape
 
 on:
   schedule:
-    - cron: '1 14 * * 1-5' # 10:01 ET during daylight time (EDT)
-    - cron: '1 15 * * 1-5' # 10:01 ET during standard time (EST)
-    - cron: '30 17 * * 1-5' # catch-up for late postings
+    - cron: "1 14 * * 1-5"    # 10:01 ET during daylight time (EDT)
+    - cron: "1 15 * * 1-5"    # 10:01 ET during standard time (EST)
+    - cron: "30 17 * * 1-5"   # catch-up for late postings
   workflow_dispatch:
-    inputs:
-      backfill_pages:
-        description: 'Listing pages to walk (0 = normal daily run)'
-        default: '0'
-      download_pdfs:
-        description: 'Also download PDFs into the repo?'
-        type: boolean
-        default: false
 
 # Never let two runs overlap (DST double-cron, manual + scheduled, etc.)
 concurrency:
@@ -21,7 +14,7 @@ concurrency:
   cancel-in-progress: false
 
 permissions:
-  contents: write # needed to commit data back to the repo
+  contents: write   # needed to commit reports.json back to the repo
 
 jobs:
   scrape:
@@ -32,39 +25,26 @@ jobs:
 
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
+          python-version: "3.12"
           cache: pip
 
       - run: pip install -r requirements.txt
 
-      - name: Scrape GAO
-        run: |
-          ARGS=""
-          if [ "${{ inputs.backfill_pages }}" != "" ] && [ "${{ inputs.backfill_pages }}" != "0" ]; then
-            ARGS="--backfill ${{ inputs.backfill_pages }}"
-          fi
-          if [ "${{ inputs.download_pdfs }}" = "true" ]; then
-            ARGS="$ARGS --download-pdfs"
-          fi
-          python3 gao_scraper.py $ARGS
+      - name: Scrape GAO feeds
+        run: python gao_scraper.py --topics
 
       - name: Sync to Google Sheet
         env:
           SHEET_WEBAPP_URL: ${{ secrets.SHEET_WEBAPP_URL }}
           SCRAPER_TOKEN: ${{ secrets.SCRAPER_TOKEN }}
-        run: |
-          if [ -z "$SHEET_WEBAPP_URL" ] || [ -z "$SCRAPER_TOKEN" ]; then
-            echo "SHEET_WEBAPP_URL or SCRAPER_TOKEN is missing; skipping sheet sync."
-            exit 0
-          fi
-          python3 sync_to_sheet.py
+        run: python sync_to_sheet.py
 
-      # always(): keep scraped data even if sheet sync failed/skipped; next run retries
+      # always(): keep the scraped data even if the sheet sync failed; next run retries
       - name: Commit data
         if: always()
         run: |
           git config user.name "gao-bot"
           git config user.email "gao-bot@users.noreply.github.com"
-          git add static/reports.json .synced_ids.json pdfs 2>/dev/null || true
+          git add reports.json .synced_ids.json
           git diff --cached --quiet || git commit -m "Update GAO data $(date -u +%F)"
           git push

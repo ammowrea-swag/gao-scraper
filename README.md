@@ -8,7 +8,7 @@ This project scrapes the U.S. Government Accountability Office (GAO) reports/tes
 
 ## What this repo does
 
-1. `gao_scraper.py` crawls GAO listing pages and scrapes product detail pages.
+1. `gao_scraper.py` pulls GAO's official RSS feed (`/rss/reports.xml`).
 2. New records are merged into `static/reports.json` (deduped by `id`).
 3. `src/routes/+page.svelte` fetches `reports.json` and renders the list.
 4. `sync_to_sheet.py` can send unsynced records to a Google Sheet endpoint.
@@ -32,7 +32,7 @@ npm install
 
 ## Scraper usage
 
-Basic incremental run (checks latest pages and adds only new IDs):
+Basic incremental run (main GAO reports feed):
 
 ```bash
 python3 gao_scraper.py
@@ -41,18 +41,11 @@ python3 gao_scraper.py
 Common options:
 
 ```bash
-# check N listing pages
-python3 gao_scraper.py --pages 5
-
-# first-time deep backfill
-python3 gao_scraper.py --backfill 100
-
-# also download report PDFs into pdfs/
-python3 gao_scraper.py --download-pdfs
-
-# write to a custom output file
-python3 gao_scraper.py --out static/reports.json
+# also pull GAO per-topic RSS feeds and merge topic tags
+python3 gao_scraper.py --topics
 ```
+
+Note: GAO RSS is a rolling window (recent items), so this is designed for ongoing collection.
 
 ## Run the site locally
 

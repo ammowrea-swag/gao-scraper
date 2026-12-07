@@ -2,9 +2,9 @@
 // These values are passed to the layout to control what appears on the page.
 export function load() {
   return {
-    // Set to false to hide the NYCity News Service header
-    showHeader: true,
+    // Hide the site header on this landing page
+    showHeader: false,
     // Set to false to hide the site footer
-    showFooter: true,
+    showFooter: false,
   };
 }
